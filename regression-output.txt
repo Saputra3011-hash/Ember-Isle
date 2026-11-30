@@ -1,0 +1,13 @@
+PASS  1. Page loads, state=playing, no console errors / failed requests — state=playing, errors=[]
+PASS  2. Movement works (WASD changes position) — (850,650) -> (970,569)
+PASS  3. Gathering works (tree->wood, bush->berries) — wood +3, berries +6, inv={"wood":3,"stone":0,"berry":6,"fibre":1}
+PASS  4. Eating a berry restores hunger and consumes 1 berry — hunger 65.8 -> 95.4, berries left 5
+PASS  5. Building works (campfire + shelter appear, costs deducted) — before={"wood":16,"stone":3,"berry":0,"fibre":6} after={"wood":3,"stone":0,"berry":0,"fibre":2} buildings=["campfire","shelter"]
+PASS  6. Day/night advances and night spawns a wolf (threat) — timeOfDay=night, wolves={"x":693.7891507111518,"y":294.3379757588076,"hp":60}
+PASS  7a. Campfire built for regen test — {"kind":"campfire","x":990.223999999999,"y":264.0065000000004}
+PASS  7b. Wolf/starvation damages player AND campfire regen heals near fire — hp 100 -> damaged 89.4 -> at fire 91.8 -> 99.8 after 5s (hunger 24)
+PASS  8a. Win path reachable (campfire + shelter, survive 3 nights -> victory) — state=won, day=4, nights=3, stats={"gathered":35,"built":2,"wolvesDrivenOff":9,"berriesEaten":7,"wolvesKilled":1}
+PASS  8b. Lose path reachable (starve / wolves -> game over) — state=lost, day=1, hp=0.0, hunger=35.8
+PASS  9. All 5 required screenshot subjects are capturable (HUD, world, day/night, inventory, threat spawns at night) — {"hud":true,"world":true,"dayNight":true} (threat verified in check 6)
+
+=== REGRESSION: 11/11 passed ===

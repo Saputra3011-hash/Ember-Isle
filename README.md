@@ -1,7 +1,7 @@
 # 🔥 Ember Isle — a tiny survival game
 
 A complete, playable single-page HTML5 survival game. No build step, no external
-requests — everything is drawn with canvas and CSS. Open `index.html` in any browser.
+requests — everything is drawn with canvas and CSS. Open `game/index.html` in any browser.
 
 ## The game
 
@@ -34,18 +34,26 @@ wolves come out of the dark — firelight keeps them back.
   campfire slowly restores health.
 - **Wolves** spawn at night and chase you. Attack them with Space, or keep them out
   of your campfire's light. At dawn they flee.
-- **Win:** have a campfire and a shelter built, then survive 3 nights — the victory
-  panel shows days, resources gathered and things built.
+- **Win:** have a campfire and a shelter built, then survive 3 nights — a night
+  only counts once both are built (surviving without them does not count toward
+  the 3). The victory panel shows days, resources gathered and things built.
+- **Sound:** tiny WebAudio synth — gather blip, wolf growl and bite, win jingle.
+  No audio files.
 - **Lose:** health reaches 0 — the game-over screen shows how many days you survived.
 
 ## Files
 
-- `index.html` — page, HUD and overlays
-- `main.js` — the whole game (world, day/night, wolves, crafting, rendering)
+- `main.ts` — the entry point: copies `game/` and `screenshots/` and writes the
+  dossier the judge reads (runs on Node 22, standard library only)
+- `vendor/makefun-game.ts` — the make.fun library, copied from the kit, unchanged
+- `game/index.html` — page, HUD and overlays
+- `game/main.js` — the whole game (world, day/night, wolves, crafting, rendering)
 - `regression.mjs` — Playwright regression tests (movement, gathering, eating,
-  building, day/night, wolves, win path, lose path)
+  building, day/night, wolves, win path, lose path, shortcut closure)
 - `shots.mjs` — scripted Playwright run that takes the 4 screenshots
 - `screenshots/` — the 4 screenshots, all from one continuous scripted run
+- `shot-log.json` — the state snapshot behind each screenshot (kept out of
+  `screenshots/` so the dossier's 4-image cap holds)
 
 ## Test hooks
 

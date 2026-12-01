@@ -1,0 +1,141 @@
+[
+  [
+    "after-gather",
+    {
+      "day": 1,
+      "tod": "day",
+      "dayTime": 32.7,
+      "hp": 100,
+      "hunger": 70,
+      "inv": {
+        "wood": 23,
+        "stone": 4,
+        "berry": 12,
+        "fibre": 9
+      },
+      "stats": {
+        "gathered": 48,
+        "built": 0,
+        "wolvesDrivenOff": 0,
+        "berriesEaten": 0,
+        "wolvesKilled": 0
+      },
+      "buildings": [],
+      "wolves": 0
+    }
+  ],
+  [
+    "shot1-cover",
+    {
+      "day": 1,
+      "tod": "day",
+      "dayTime": 35.9,
+      "hp": 100,
+      "hunger": 66,
+      "inv": {
+        "wood": 18,
+        "stone": 1,
+        "berry": 12,
+        "fibre": 9
+      },
+      "stats": {
+        "gathered": 48,
+        "built": 1,
+        "wolvesDrivenOff": 0,
+        "berriesEaten": 0,
+        "wolvesKilled": 0
+      },
+      "buildings": [
+        "campfire"
+      ],
+      "wolves": 0
+    }
+  ],
+  [
+    "shot3-build",
+    {
+      "day": 1,
+      "tod": "day",
+      "dayTime": 40.1,
+      "hp": 100,
+      "hunger": 61,
+      "inv": {
+        "wood": 6,
+        "stone": 1,
+        "berry": 12,
+        "fibre": 5
+      },
+      "stats": {
+        "gathered": 48,
+        "built": 3,
+        "wolvesDrivenOff": 0,
+        "berriesEaten": 0,
+        "wolvesKilled": 0
+      },
+      "buildings": [
+        "campfire",
+        "shelter",
+        "spikes"
+      ],
+      "wolves": 0
+    }
+  ],
+  [
+    "shot4-gather",
+    {
+      "day": 1,
+      "tod": "day",
+      "dayTime": 43.6,
+      "hp": 100,
+      "hunger": 57,
+      "inv": {
+        "wood": 6,
+        "stone": 1,
+        "berry": 14,
+        "fibre": 5
+      },
+      "stats": {
+        "gathered": 50,
+        "built": 3,
+        "wolvesDrivenOff": 0,
+        "berriesEaten": 0,
+        "wolvesKilled": 0
+      },
+      "buildings": [
+        "campfire",
+        "shelter",
+        "spikes"
+      ],
+      "wolves": 0
+    }
+  ],
+  [
+    "shot2-night",
+    {
+      "day": 1,
+      "tod": "night",
+      "dayTime": 59.8,
+      "hp": 100,
+      "hunger": 82,
+      "inv": {
+        "wood": 6,
+        "stone": 1,
+        "berry": 12,
+        "fibre": 5
+      },
+      "stats": {
+        "gathered": 50,
+        "built": 3,
+        "wolvesDrivenOff": 0,
+        "berriesEaten": 2,
+        "wolvesKilled": 0
+      },
+      "buildings": [
+        "campfire",
+        "shelter",
+        "spikes"
+      ],
+      "wolves": 3
+    }
+  ]
+]

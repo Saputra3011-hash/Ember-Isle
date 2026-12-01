@@ -9,14 +9,14 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 
-const DIR = '/home/hatch/workspace/survival-game';
+const DIR = '/home/hatch/workspace/survival-game-submit';
 const SHOT_DIR = path.join(DIR, 'screenshots');
 const CHROME = '/home/hatch/.cache/ms-playwright/chromium-1148/chrome-linux/chrome';
 const SEED = 42;
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
-  const p = path.join(DIR, req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
+  const p = path.join(DIR, 'game', req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
   fs.readFile(p, (err, data) => {
     if (err) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': mime[path.extname(p)] || 'application/octet-stream' });
@@ -89,7 +89,8 @@ async function takeShot(name, waitMs, label) {
   await page.evaluate(() => window.__game.setTimeScale(1));
   // wait out any toast so it doesn't cover the player/subject
   await sleep(waitMs || 400);
-  await page.screenshot({ path: path.join(SHOT_DIR, name) });
+  // element shot of #wrap: a viewport shot clipped the hotbar cost line at the bottom edge
+  await page.locator('#wrap').screenshot({ path: path.join(SHOT_DIR, name) });
   log.push([label, await snapshot(label + ' (at shot)')]);
   console.log('saved', name);
 }
@@ -129,8 +130,8 @@ try {
   await walkTo('bush');
   await page.keyboard.down('e');
   await sleep(350); // progress ring part-filled, floater not yet fired
+  await page.keyboard.up('e'); // release BEFORE the shot: a gather tick between image and log made Berries 16 vs log 18
   await takeShot('4-gather-berries.png', 400, 'shot4-gather');
-  await page.keyboard.up('e');
 
   // ---- Shot 2: NIGHT — darkness + campfire light + wolf on screen ----
   // Eat first so the HUD doesn't show a starving player in the night shot.
@@ -176,7 +177,8 @@ try {
   await takeShot('2-night-wolf-firelight.png', 3400, 'shot2-night'); // let the "Night falls" toast (3.2s) fade
 
   console.log('ERRORS:', errors.length ? errors : 'none');
-  fs.writeFileSync(path.join(SHOT_DIR, 'shot-log.json'), JSON.stringify(log, null, 2));
+  // shot-log lives at the repo root: screenshots/ must hold only images (dossier cap: max 4 files)
+  fs.writeFileSync(path.join(DIR, 'shot-log.json'), JSON.stringify(log, null, 2));
 } finally {
   await browser.close();
   server.close();

@@ -6,7 +6,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 
-const DIR = '/home/hatch/workspace/survival-game';
+const DIR = '/home/hatch/workspace/survival-game-submit';
 const CHROME = '/home/hatch/.cache/ms-playwright/chromium-1148/chrome-linux/chrome';
 const SEED = 42;
 
@@ -18,7 +18,7 @@ function check(name, ok, detail) {
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
-  const p = path.join(DIR, req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
+  const p = path.join(DIR, 'game', req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
   fs.readFile(p, (err, data) => {
     if (err) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': mime[path.extname(p)] || 'application/octet-stream' });
@@ -285,6 +285,54 @@ try {
     check('8b. Lose path reachable (starve / wolves -> game over)',
       lost && end.state === 'lost',
       `state=${end.state}, day=${end.day}, hp=${end.hp.toFixed(1)}, hunger=${end.hunger.toFixed(1)}`);
+    await page.close();
+  }
+
+  // ---------- Check 8c: shortcut closed (Pax v1 verdict) ----------
+  // Survive 3 nights by the campfire WITHOUT a shelter, then build the shelter:
+  // the nights must NOT count (nights stays 0, no instant win).
+  // (An earlier flee-without-building bot died on night 1 — the gate is the
+  // thing under test, and the fire strategy below is the proven 8a strategy.)
+  {
+    const { page, errors } = await newGame();
+    await gatherKind(page, 'tree', 5, 'wood');
+    await gatherKind(page, 'rock', 3, 'stone');
+    await gatherKind(page, 'bush', 10, 'berry');
+    await page.keyboard.press('1'); await sleep(200); // campfire ONLY — no shelter
+    const hasFire = await page.evaluate(() => window.__game.buildings.some(b => b.kind === 'campfire'));
+    await page.evaluate(() => window.__game.setTimeScale(12));
+    let reachedDay4 = false, endState = '';
+    for (let i = 0; i < 240 && !reachedDay4; i++) {
+      const s = await page.evaluate(() => ({
+        state: window.__game.state, hunger: window.__game.player.hunger,
+        hp: window.__game.player.hp, berry: window.__game.inv.berry,
+        wolves: window.__game.wolves,
+        px: window.__game.player.x, py: window.__game.player.y, day: window.__game.day
+      }));
+      if (s.state !== 'playing') { endState = s.state; break; }
+      if (s.day >= 4) { reachedDay4 = true; break; }
+      if (s.hunger < 50 && s.berry > 0) { await page.keyboard.press('q'); }
+      if (s.wolves.length) {
+        const w = s.wolves[0];
+        const d = Math.hypot(w.x - s.px, w.y - s.py);
+        if (d < 85) await page.keyboard.press(' ');
+      }
+      await sleep(250);
+    }
+    const mid = await page.evaluate(() => ({ state: window.__game.state, day: window.__game.day, nights: window.__game.nightsSurvived }));
+    let builtOk = false, stillNotWon = false;
+    if (reachedDay4) {
+      await page.evaluate(() => window.__game.setTimeScale(1));
+      await gatherKind(page, 'tree', 8, 'wood');
+      await gatherKind(page, 'grass', 4, 'fibre');
+      await page.keyboard.press('2'); await sleep(200);
+      const after = await page.evaluate(() => ({ state: window.__game.state, nights: window.__game.nightsSurvived, b: window.__game.buildings.map(x => x.kind) }));
+      builtOk = after.b.includes('campfire') && after.b.includes('shelter');
+      stillNotWon = after.state === 'playing' && after.nights === 0;
+    }
+    check('8c. Shortcut closed: 3 nights by the fire WITHOUT shelter do not count (nights stays 0, no instant win after building shelter)',
+      hasFire && reachedDay4 && mid.nights === 0 && builtOk && stillNotWon,
+      `hasFire=${hasFire} day4=${reachedDay4} mid=${JSON.stringify(mid)} builtOk=${builtOk} stillNotWon=${stillNotWon} endState=${endState}`);
     await page.close();
   }
 
